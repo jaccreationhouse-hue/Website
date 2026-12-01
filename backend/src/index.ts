@@ -17,8 +17,28 @@ import managementRoutes from "./routes/management.routes.js";
 const app = express();
 app.set("trust proxy", 1);
 const PORT = process.env.PORT || 5000;
-const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || "http://localhost:5173";
-const ADMIN_ORIGIN = process.env.ADMIN_ORIGIN || "http://localhost:5174";
+const normalizeOrigin = (url?: string) => (url ? url.trim().replace(/\/+$/, "") : "");
+
+const DEFAULT_ORIGINS = [
+  "https://www.jacmedialand.com",
+  "https://jacmedialand.com",
+  "https://admin.jacmedialand.com",
+  "https://service.jacmedialand.com",
+  "http://localhost:5173",
+  "http://127.0.0.1:5173",
+  "http://localhost:5174",
+  "http://127.0.0.1:5174",
+];
+
+const ENV_ORIGINS = [
+  ...(process.env.CLIENT_ORIGIN ? process.env.CLIENT_ORIGIN.split(",") : []),
+  ...(process.env.ADMIN_ORIGIN ? process.env.ADMIN_ORIGIN.split(",") : []),
+  ...(process.env.CORS_ORIGINS ? process.env.CORS_ORIGINS.split(",") : []),
+]
+  .map(normalizeOrigin)
+  .filter(Boolean);
+
+const ALLOWED_ORIGINS = new Set([...DEFAULT_ORIGINS, ...ENV_ORIGINS]);
 
 // Connect to MongoDB
 connectDB();
@@ -28,14 +48,16 @@ app.use(
   cors({
     origin: (origin, callback) => {
       if (!origin) return callback(null, true);
-      const allowed = [CLIENT_ORIGIN, ADMIN_ORIGIN];
+      const cleanOrigin = normalizeOrigin(origin);
       if (
-        allowed.includes(origin) ||
-        /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)
+        ALLOWED_ORIGINS.has(cleanOrigin) ||
+        /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(cleanOrigin) ||
+        /^https:\/\/([a-z0-9-]+\.)?jacmedialand\.com$/.test(cleanOrigin) ||
+        /^https:\/\/[a-z0-9-]+\.(vercel\.app|onrender\.com)$/.test(cleanOrigin)
       ) {
         return callback(null, true);
       }
-      return callback(new Error("Not allowed by CORS"));
+      return callback(new Error(`Not allowed by CORS: ${origin}`));
     },
     credentials: true,
     methods: ["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],

@@ -8,11 +8,12 @@ import { AuthRequest } from "../middleware/auth.middleware.js";
 
 const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
 
-function getCookieOptions() {
+function getCookieOptions(httpOnly = true) {
+  const isProd = process.env.NODE_ENV === "production";
   return {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax" as const,
+    httpOnly,
+    secure: isProd,
+    sameSite: (isProd ? "none" : "lax") as "none" | "lax",
     path: "/",
     maxAge: SESSION_TTL_MS,
   };
@@ -57,14 +58,8 @@ export async function login(req: Request, res: Response): Promise<void> {
       sessionId,
     });
 
-    res.cookie("jac_admin_token", token, getCookieOptions());
-    res.cookie("jac_session_active", "1", {
-      httpOnly: false,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/",
-      maxAge: SESSION_TTL_MS,
-    });
+    res.cookie("jac_admin_token", token, getCookieOptions(true));
+    res.cookie("jac_session_active", "1", getCookieOptions(false));
 
     res.json({
       success: true,
@@ -95,8 +90,13 @@ export async function logout(req: AuthRequest, res: Response): Promise<void> {
   } catch (err) {
     console.error("Session logout cleanup error:", err);
   }
-  res.clearCookie("jac_admin_token", { path: "/" });
-  res.clearCookie("jac_session_active", { path: "/" });
+  const clearOpts = {
+    path: "/",
+    secure: process.env.NODE_ENV === "production",
+    sameSite: (process.env.NODE_ENV === "production" ? "none" : "lax") as "none" | "lax",
+  };
+  res.clearCookie("jac_admin_token", clearOpts);
+  res.clearCookie("jac_session_active", clearOpts);
   res.json({ success: true, message: "Logged out successfully." });
 }
 
@@ -157,8 +157,13 @@ export async function revokeSession(req: AuthRequest, res: Response): Promise<vo
       return;
     }
     if (req.user?.sessionId === sessionId) {
-      res.clearCookie("jac_admin_token", { path: "/" });
-      res.clearCookie("jac_session_active", { path: "/" });
+      const clearOpts = {
+        path: "/",
+        secure: process.env.NODE_ENV === "production",
+        sameSite: (process.env.NODE_ENV === "production" ? "none" : "lax") as "none" | "lax",
+      };
+      res.clearCookie("jac_admin_token", clearOpts);
+      res.clearCookie("jac_session_active", clearOpts);
     }
     res.json({ success: true, message: "Session revoked." });
   } catch (error) {
