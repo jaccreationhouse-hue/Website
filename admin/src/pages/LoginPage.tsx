@@ -27,7 +27,9 @@ export function LoginPage() {
       }
     } catch (err: any) {
       if (!err.response) {
-        setError("Cannot reach backend server on port 5000. Make sure backend and MongoDB are running.");
+        setError(
+          `Cannot reach backend API (${err.message || "Network / CORS error"}). Check that Render finished deploying and allows this domain.`
+        );
       } else {
         setError(err.response?.data?.error || "Invalid administrative credentials.");
       }
