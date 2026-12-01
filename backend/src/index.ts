@@ -15,6 +15,7 @@ import portfolioRoutes from "./routes/portfolio.routes.js";
 import managementRoutes from "./routes/management.routes.js";
 
 const app = express();
+app.set("trust proxy", 1);
 const PORT = process.env.PORT || 5000;
 const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || "http://localhost:5173";
 const ADMIN_ORIGIN = process.env.ADMIN_ORIGIN || "http://localhost:5174";
