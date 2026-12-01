@@ -24,6 +24,8 @@ const DEFAULT_ORIGINS = [
   "https://jacmedialand.com",
   "https://admin.jacmedialand.com",
   "https://service.jacmedialand.com",
+  "https://jac-web-b6pz-ie7em6i5p-jac-media-land.vercel.app",
+  "https://jac-web-5jmm-l3pfbz3ea-jac-media-land.vercel.app",
   "http://localhost:5173",
   "http://127.0.0.1:5173",
   "http://localhost:5174",
