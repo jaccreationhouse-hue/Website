@@ -1,0 +1,99 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model AdminUser {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String
+  role      String   @default("ADMIN")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Inquiry {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  company   String?
+  subject   String
+  message   String
+  service   String?
+  status    String   @default("NEW") // NEW, IN_PROGRESS, CONTACTED, CLOSED
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model QuoteRequest {
+  id             String   @id @default(cuid())
+  clientName     String
+  email          String
+  phone          String
+  company        String?
+  projectType    String
+  budgetRange    String
+  timeline       String
+  features       String   // JSON string of selected options
+  estimatedPrice Float?
+  requirements   String
+  status         String   @default("PENDING") // PENDING, REVIEWED, PROPOSAL_SENT, ACCEPTED, REJECTED
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model ServiceItem {
+  id               String   @id @default(cuid())
+  title            String
+  slug             String   @unique
+  shortDescription String
+  fullDescription  String
+  category         String   @default("DEVELOPMENT") // DEVELOPMENT, MEDIA, CLOUD, CONSULTING
+  icon             String   @default("Code")
+  features         String   // JSON string of features list
+  startingPrice    String?
+  isFeatured       Boolean  @default(true)
+  sortOrder        Int      @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model CaseStudy {
+  id           String   @id @default(cuid())
+  title        String
+  slug         String   @unique
+  client       String
+  category     String
+  summary      String
+  challenge    String
+  solution     String
+  result       String
+  technologies String   // Comma-separated tech list
+  isPublished  Boolean  @default(true)
+  sortOrder    Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model JobApplication {
+  id              String   @id @default(cuid())
+  fullName        String
+  email           String
+  phone           String
+  position        String
+  experienceLevel String   // Campus / Fresher, Junior, Mid, Senior
+  college         String?
+  portfolioUrl    String?
+  coverLetter     String?
+  status          String   @default("NEW") // NEW, SHORTLISTED, INTERVIEWED, HIRED, ARCHIVED
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+

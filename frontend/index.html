@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en" class="dark scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/jpeg" href="/assets/branding/logo-white.jpg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#000000" />
+    <title>JAC MediaLand IT Solutions | DREAM ZONE</title>
+    <meta
+      name="description"
+      content="Official corporate portal of JAC MediaLand IT Solutions (DREAM ZONE). Website Development, Mobile App Development, UI/UX Design, Digital Marketing, SEO, and Social Media Management."
+    />
+    <!-- Google Fonts: Inter (Body) & Manrope (Headings) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Theme Initialization (Prevents flash of wrong theme) -->
+    <script>
+      (function() {
+        try {
+          var t = localStorage.getItem('jac-theme-preference');
+          if (t === 'light') {
+            document.documentElement.classList.remove('dark');
+            document.documentElement.classList.add('light');
+          } else {
+            document.documentElement.classList.add('dark');
+            document.documentElement.classList.remove('light');
+          }
+        } catch (e) {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
+  </head>
+  <body class="bg-white text-zinc-900 dark:bg-black dark:text-white antialiased selection:bg-black selection:text-white dark:selection:bg-white dark:selection:text-black min-h-screen">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
