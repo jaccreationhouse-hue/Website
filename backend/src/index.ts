@@ -6,7 +6,7 @@ import path from "path";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import mongoose from "mongoose";
-import { connectDB } from "./config/db.js";
+import { connectDB, getLastDbError } from "./config/db.js";
 
 // Routes
 import authRoutes from "./routes/auth.routes.js";
@@ -76,14 +76,38 @@ app.get("/api/health", (req: Request, res: Response) => {
   const mongoStates = ["Disconnected", "Connected", "Connecting", "Disconnecting"];
   const mongoStatus = mongoStates[mongoose.connection.readyState] || "Unknown";
 
-  res.json({
-    status: "ok",
+  res.status(mongoose.connection.readyState === 1 ? 200 : 503).json({
+    status: mongoose.connection.readyState === 1 ? "ok" : "degraded",
     company: "JAC MediaLand IT Solutions",
     tagline: "DREAM ZONE",
     service: "REST API Server",
     mongo: mongoStatus,
+    ...(mongoose.connection.readyState !== 1 && getLastDbError()
+      ? { dbError: getLastDbError() }
+      : {}),
     timestamp: new Date().toISOString(),
   });
+});
+
+// Fail fast with a clear JSON error if database is not connected
+app.use("/api", async (req: Request, res: Response, next: NextFunction) => {
+  if (req.path === "/health" || req.method === "OPTIONS") {
+    next();
+    return;
+  }
+  if (mongoose.connection.readyState !== 1) {
+    if (mongoose.connection.readyState === 0) {
+      await connectDB();
+    }
+    if (Number(mongoose.connection.readyState) !== 1) {
+      res.status(503).json({
+        success: false,
+        error: `Database is not connected (${getLastDbError() || "Check MONGODB_URI and MongoDB Atlas Network Access 0.0.0.0/0"}).`,
+      });
+      return;
+    }
+  }
+  next();
 });
 
 // Mount Routes

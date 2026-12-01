@@ -1,5 +1,11 @@
 import mongoose from "mongoose";
 
+let lastDbError: string | null = null;
+
+export function getLastDbError(): string | null {
+  return lastDbError;
+}
+
 export async function connectDB(): Promise<void> {
   const uri = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/jac_medialand";
 
@@ -9,13 +15,19 @@ export async function connectDB(): Promise<void> {
       autoIndex: true,
       serverSelectionTimeoutMS: 5000,
     });
+    lastDbError = null;
     console.log(`[MongoDB] Connected successfully to: ${uri}`);
-  } catch (error) {
+  } catch (error: any) {
+    lastDbError = error?.message || "MongoDB connection failed";
     console.error("[MongoDB] Connection failure:", error);
-    // Don't crash process immediately in development so health check routes can respond
   }
 
-  mongoose.connection.on("error", (err) => {
+  mongoose.connection.on("connected", () => {
+    lastDbError = null;
+  });
+
+  mongoose.connection.on("error", (err: any) => {
+    lastDbError = err?.message || "MongoDB runtime error";
     console.error("[MongoDB] Runtime error:", err);
   });
 
